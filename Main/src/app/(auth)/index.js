@@ -1,10 +1,13 @@
 import { Link } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
-import AuthButton from '../components/AuthButton';
-import AuthField from '../components/AuthField';
-import AuthLayout from '../components/AuthLayout';
+import AuthButton from '../../components/AuthButton';
+import AuthField from '../../components/AuthField';
+import AuthLayout from '../../components/AuthLayout';
+import { useAuth } from '../../context/AuthContext';
 
 export default function LoginScreen() {
+  const { signIn } = useAuth();
+
   return (
     <AuthLayout
       title="Welcome back"
@@ -24,7 +27,7 @@ export default function LoginScreen() {
         autoComplete="current-password"
         secureTextEntry
       />
-      <AuthButton title="Sign in" />
+      <AuthButton title="Sign in" onPress={signIn} />
 
       <Text style={styles.footer}>
         New to Waymark? <Link href="/register" style={styles.link}>Create an account</Link>

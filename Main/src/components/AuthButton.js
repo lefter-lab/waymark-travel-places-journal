@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-export default function AuthButton({ title }) {
+export default function AuthButton({ title, onPress }) {
   return (
-    <Pressable accessibilityRole="button" style={styles.button}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.button}>
       <Text style={styles.buttonText}>{title}</Text>
     </Pressable>
   );

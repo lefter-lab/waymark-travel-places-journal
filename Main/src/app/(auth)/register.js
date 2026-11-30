@@ -1,10 +1,13 @@
 import { Link } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
-import AuthButton from '../components/AuthButton';
-import AuthField from '../components/AuthField';
-import AuthLayout from '../components/AuthLayout';
+import AuthButton from '../../components/AuthButton';
+import AuthField from '../../components/AuthField';
+import AuthLayout from '../../components/AuthLayout';
+import { useAuth } from '../../context/AuthContext';
 
 export default function RegisterScreen() {
+  const { signIn } = useAuth();
+
   return (
     <AuthLayout
       title="Create account"
@@ -25,7 +28,7 @@ export default function RegisterScreen() {
         autoComplete="new-password"
         secureTextEntry
       />
-      <AuthButton title="Create account" />
+      <AuthButton title="Create account" onPress={signIn} />
 
       <Text style={styles.footer}>
         Already have an account? <Link href="/" style={styles.link}>Sign in</Link>
