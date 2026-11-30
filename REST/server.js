@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const port = Number(process.env.PORT) || 3000;
@@ -25,6 +26,44 @@ const server = createServer((request, response) => {
         response.writeHead(500);
         response.end(JSON.stringify({ error: 'Could not load places' }));
       });
+    return;
+  }
+
+  if (request.method === 'POST' && request.url === '/places') {
+    let requestBody = '';
+
+    request.on('data', (chunk) => {
+      requestBody += chunk;
+    });
+
+    request.on('end', async () => {
+      let placeData;
+
+      try {
+        placeData = JSON.parse(requestBody);
+      } catch {
+        response.writeHead(400);
+        response.end(JSON.stringify({ error: 'Request body must be valid JSON' }));
+        return;
+      }
+
+      try {
+        const fileContent = await readFile(placesFile, 'utf8');
+        const places = JSON.parse(fileContent);
+        const newPlace = { ...placeData, id: randomUUID() };
+
+        places.push(newPlace);
+        await writeFile(placesFile, JSON.stringify(places, null, 2));
+
+        response.writeHead(201);
+        response.end(JSON.stringify(newPlace));
+      } catch (error) {
+        console.error('Could not save place:', error);
+        response.writeHead(500);
+        response.end(JSON.stringify({ error: 'Could not save place' }));
+      }
+    });
+
     return;
   }
 
