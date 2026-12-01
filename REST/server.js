@@ -1,74 +1,84 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const port = Number(process.env.PORT) || 3000;
 const placesFile = fileURLToPath(new URL('./data/places.json', import.meta.url));
 
-const server = createServer((request, response) => {
-  response.setHeader('Content-Type', 'application/json; charset=utf-8');
+function sendJson(response, status, data) {
+  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  response.end(JSON.stringify(data));
+}
 
-  if (request.method === 'GET' && request.url === '/health') {
-    response.writeHead(200);
-    response.end(JSON.stringify({ status: 'ok', service: 'waymark-rest' }));
-    return;
+async function readObject(request) {
+  request.setEncoding('utf8');
+  let body = '';
+  for await (const chunk of request) body += chunk;
+  const data = JSON.parse(body);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Expected a JSON object');
   }
+  return data;
+}
 
-  if (request.method === 'GET' && request.url === '/places') {
-    readFile(placesFile, 'utf8')
-      .then((fileContent) => {
-        response.writeHead(200);
-        response.end(fileContent);
-      })
-      .catch((error) => {
-        console.error('Could not read places data:', error);
-        response.writeHead(500);
-        response.end(JSON.stringify({ error: 'Could not load places' }));
-      });
-    return;
+function readPlaces() {
+  return JSON.parse(readFileSync(placesFile, 'utf8'));
+}
+
+function savePlaces(places) {
+  const tempFile = placesFile + '.tmp';
+  writeFileSync(tempFile, JSON.stringify(places, null, 2) + '\n');
+  renameSync(tempFile, placesFile);
+}
+
+const server = createServer(async (request, response) => {
+  const path = request.url.split('?')[0];
+  const placeRoute = /^\/places\/([^/]+)$/.exec(path);
+
+  try {
+    if (request.method === 'GET' && path === '/health') {
+      return sendJson(response, 200, { status: 'ok', service: 'waymark-rest' });
+    }
+    if (request.method === 'GET' && path === '/places') {
+      return sendJson(response, 200, readPlaces());
+    }
+
+    const creating = request.method === 'POST' && path === '/places';
+    const updating = request.method === 'PATCH' && placeRoute;
+    if (!creating && !updating) {
+      return sendJson(response, 404, { error: 'Not found' });
+    }
+
+    let data;
+    try {
+      data = await readObject(request);
+    } catch {
+      return sendJson(response, 400, { error: 'Expected a JSON object' });
+    }
+
+    const places = readPlaces();
+    if (creating) {
+      const place = { ...data, id: randomUUID() };
+      places.push(place);
+      savePlaces(places);
+      return sendJson(response, 201, place);
+    }
+
+    const id = placeRoute[1];
+    const index = places.findIndex((place) => place.id === id);
+    if (index === -1) return sendJson(response, 404, { error: 'Place not found' });
+    if ('id' in data || Object.keys(data).length === 0) {
+      return sendJson(response, 400, { error: 'Send the fields to update and omit id' });
+    }
+
+    places[index] = { ...places[index], ...data };
+    savePlaces(places);
+    return sendJson(response, 200, places[index]);
+  } catch (error) {
+    console.error('Places storage error:', error);
+    return sendJson(response, 500, { error: 'Could not access places' });
   }
-
-  if (request.method === 'POST' && request.url === '/places') {
-    let requestBody = '';
-
-    request.on('data', (chunk) => {
-      requestBody += chunk;
-    });
-
-    request.on('end', async () => {
-      let placeData;
-
-      try {
-        placeData = JSON.parse(requestBody);
-      } catch {
-        response.writeHead(400);
-        response.end(JSON.stringify({ error: 'Request body must be valid JSON' }));
-        return;
-      }
-
-      try {
-        const fileContent = await readFile(placesFile, 'utf8');
-        const places = JSON.parse(fileContent);
-        const newPlace = { ...placeData, id: randomUUID() };
-
-        places.push(newPlace);
-        await writeFile(placesFile, JSON.stringify(places, null, 2));
-
-        response.writeHead(201);
-        response.end(JSON.stringify(newPlace));
-      } catch (error) {
-        console.error('Could not save place:', error);
-        response.writeHead(500);
-        response.end(JSON.stringify({ error: 'Could not save place' }));
-      }
-    });
-
-    return;
-  }
-
-  response.writeHead(404);
-  response.end(JSON.stringify({ error: 'Not found' }));
 });
 
 server.listen(port, () => {
