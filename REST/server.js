@@ -46,15 +46,18 @@ const server = createServer(async (request, response) => {
 
     const creating = request.method === 'POST' && path === '/places';
     const updating = request.method === 'PATCH' && placeRoute;
-    if (!creating && !updating) {
+    const deleting = request.method === 'DELETE' && placeRoute;
+    if (!creating && !updating && !deleting) {
       return sendJson(response, 404, { error: 'Not found' });
     }
 
     let data;
-    try {
-      data = await readObject(request);
-    } catch {
-      return sendJson(response, 400, { error: 'Expected a JSON object' });
+    if (creating || updating) {
+      try {
+        data = await readObject(request);
+      } catch {
+        return sendJson(response, 400, { error: 'Expected a JSON object' });
+      }
     }
 
     const places = readPlaces();
@@ -68,6 +71,13 @@ const server = createServer(async (request, response) => {
     const id = placeRoute[1];
     const index = places.findIndex((place) => place.id === id);
     if (index === -1) return sendJson(response, 404, { error: 'Place not found' });
+    if (deleting) {
+      places.splice(index, 1);
+      savePlaces(places);
+      response.writeHead(204);
+      return response.end();
+    }
+
     if ('id' in data || Object.keys(data).length === 0) {
       return sendJson(response, 400, { error: 'Send the fields to update and omit id' });
     }
