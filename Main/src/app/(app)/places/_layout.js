@@ -10,6 +10,7 @@ export default function PlacesStackLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: 'Places' }} />
+      <Stack.Screen name="[id]" options={{ title: 'Place details' }} />
     </Stack>
   );
 }

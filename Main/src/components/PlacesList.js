@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const labels = { all: 'All', visited: 'Visited', planned: 'Planned', dream: 'Dream' };
@@ -27,12 +28,14 @@ export default function PlacesList({ places }) {
         data={visiblePlaces}
         keyExtractor={place => place.id}
         renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.name}>{item.name}</Text>
-            <Text style={styles.text}>
-              {[item.city, item.country, labels[item.status]].filter(Boolean).join(' · ')}
-            </Text>
-          </View>
+          <Link href={{ pathname: '/places/[id]', params: { id: item.id } }} asChild>
+            <Pressable style={styles.card} accessibilityRole="link">
+              <Text style={styles.name}>{item.name}</Text>
+              <Text style={styles.text}>
+                {[item.city, item.country, labels[item.status]].filter(Boolean).join(' · ')}
+              </Text>
+            </Pressable>
+          </Link>
         )}
         ListEmptyComponent={
           <Text style={styles.text}>
