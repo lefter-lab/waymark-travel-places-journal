@@ -109,7 +109,7 @@ function PlaceForm({ place, savePlace }) {
           </View>
           {textField('notes', 'Journal notes (optional)')}
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
-          <Button title={saving ? 'Saving…' : 'Save place'} disabled={saving} color="#245A4A" onPress={save} />;
+          <Button title={saving ? 'Saving…' : 'Save place'} disabled={saving} color="#245A4A" onPress={save} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
