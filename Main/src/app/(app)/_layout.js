@@ -1,6 +1,11 @@
 import { Tabs } from 'expo-router';
+import { PlacesProvider } from '../../context/PlacesContext';
 
 export default function AppTabsLayout() {
+  return <PlacesProvider><JournalTabs /></PlacesProvider>;
+}
+
+function JournalTabs() {
   return (
     <Tabs
       screenOptions={{

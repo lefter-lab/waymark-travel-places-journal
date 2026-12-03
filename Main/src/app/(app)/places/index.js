@@ -1,8 +1,7 @@
-import { useContext } from 'react';
 import PlacesList from '../../../components/PlacesList';
-import { PlacesContext } from '../../../context/PlacesContext';
+import { usePlaces } from '../../../context/PlacesContext';
 
 export default function PlacesScreen() {
-  const places = useContext(PlacesContext);
+  const { places } = usePlaces();
   return <PlacesList places={places} />;
 }

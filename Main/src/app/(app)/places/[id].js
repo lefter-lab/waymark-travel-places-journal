@@ -1,11 +1,10 @@
-import { useContext } from 'react';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PlacesContext } from '../../../context/PlacesContext';
+import { usePlaces } from '../../../context/PlacesContext';
 
 export default function PlaceDetailsScreen() {
   const { id } = useLocalSearchParams();
-  const places = useContext(PlacesContext);
+  const { places } = usePlaces();
   const place = places.find(entry => entry.id === id);
 
   if (!place) {
@@ -21,6 +20,7 @@ export default function PlaceDetailsScreen() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.title}>{place.name}</Text>
+      <Link href={{ pathname: '/places/form', params: { id: place.id } }} style={styles.link}>Edit place</Link>
       {location ? <Text style={styles.body}>{location}</Text> : null}
       <Text style={styles.status}>{place.status}</Text>
       {place.date ? <Text style={styles.body}>{place.date}</Text> : null}

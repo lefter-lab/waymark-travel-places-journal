@@ -11,6 +11,7 @@ export default function PlacesList({ places }) {
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>Your places</Text>
+      <Link href="/places/form" style={styles.addLink}>Add place</Link>
       <View style={styles.filters}>
         {Object.entries(labels).map(([status, label]) => (
           <Pressable
@@ -48,6 +49,7 @@ export default function PlacesList({ places }) {
 }
 
 const styles = StyleSheet.create({
+  addLink: { color: '#245A4A', fontWeight: '700', paddingVertical: 10, textDecorationLine: 'underline' },
   screen: { flex: 1, backgroundColor: '#F4F6F2', padding: 20 },
   title: { color: '#1F2E28', fontSize: 28, fontWeight: '700' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 16 },
