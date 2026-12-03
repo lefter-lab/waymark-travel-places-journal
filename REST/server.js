@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { validatePlace } from './validatePlace.js';
 
 const port = Number(process.env.PORT) || 3000;
 const placesFile = fileURLToPath(new URL('./data/places.json', import.meta.url));
@@ -62,7 +63,9 @@ const server = createServer(async (request, response) => {
 
     const places = readPlaces();
     if (creating) {
-      const place = { ...data, id: randomUUID() };
+      const { place, errors } = validatePlace(data);
+      if (Object.keys(errors).length) return sendJson(response, 400, { error: 'Invalid place', fields: errors });
+      place.id = randomUUID();
       places.push(place);
       savePlaces(places);
       return sendJson(response, 201, place);
@@ -78,11 +81,9 @@ const server = createServer(async (request, response) => {
       return response.end();
     }
 
-    if ('id' in data || Object.keys(data).length === 0) {
-      return sendJson(response, 400, { error: 'Send the fields to update and omit id' });
-    }
-
-    places[index] = { ...places[index], ...data };
+    const { place, errors } = validatePlace(data, places[index]);
+    if (Object.keys(errors).length) return sendJson(response, 400, { error: 'Invalid place', fields: errors });
+    places[index] = place;
     savePlaces(places);
     return sendJson(response, 200, places[index]);
   } catch (error) {
