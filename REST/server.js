@@ -38,6 +38,23 @@ const server = createServer(async (request, response) => {
   const placeRoute = /^\/places\/([^/]+)$/.exec(path);
 
   try {
+    const origin = request.headers.origin;
+    if (origin) {
+      response.setHeader('Vary', 'Origin');
+      const localOrigin = new URL('http://' + request.headers.host);
+      const allowed = origin === process.env.WEB_ORIGIN ||
+        origin === 'http://' + localOrigin.hostname + ':8081' ||
+        origin === 'http://' + localOrigin.hostname + ':8082';
+      if (!allowed) return sendJson(response, 403, { error: 'Origin not allowed' });
+      response.setHeader('Access-Control-Allow-Origin', origin);
+    }
+    if (request.method === 'OPTIONS') {
+      response.writeHead(204, {
+        'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+      });
+      return response.end();
+    }
     if (request.method === 'GET' && path === '/health') {
       return sendJson(response, 200, { status: 'ok', service: 'waymark-rest' });
     }
