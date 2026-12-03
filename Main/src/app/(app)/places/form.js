@@ -1,18 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import DateField from '../../../components/DateField';
 import { usePlaces } from '../../../context/PlacesContext';
+import JournalStatus from '../../../components/JournalStatus';
 
 const statuses = { visited: 'Visited', planned: 'Planned', dream: 'Dream' };
 
 export default function PlaceFormScreen() {
   const { id } = useLocalSearchParams();
-  const { places, savePlace } = usePlaces();
+  const { places, loading, loadError, savePlace } = usePlaces();
   const place = places.find(item => item.id === id);
   if (id !== undefined && !place) {
+    if (loading || loadError) return <JournalStatus />
     return <View style={styles.content}><Text>Place not found</Text><Link href="/places" replace>Back to places</Link></View>;
   }
   return <PlaceForm key={place?.id ?? 'new'} place={place} savePlace={savePlace} />;
@@ -24,6 +26,14 @@ function PlaceForm({ place, savePlace }) {
     status: place?.status ?? '', date: place?.date ?? '', notes: place?.notes ?? '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const submitting = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const title = place ? 'Edit place' : 'Add place';
   const name = values.name.trim();
   const country = values.country.trim();
@@ -41,12 +51,23 @@ function PlaceForm({ place, savePlace }) {
     setValues(current => ({ ...current, [field]: value }));
   }
 
-  function save() {
+  async function save() {
     setSubmitted(true);
-    if (Object.values(errors).some(Boolean)) return;
-    const id = savePlace({ ...values, name, country, city: values.city.trim(), notes: values.notes.trim() }, place?.id);
-    if (place && router.canGoBack()) router.back();
-    else router.replace({ pathname: '/places/[id]', params: { id } });
+    if (Object.values(errors).some(Boolean) || submitting.current) return;
+    submitting.current = true;
+    setSaving(true);
+    setSaveError('');
+    try {
+      const id = await savePlace({ ...values, name, country, city: values.city.trim(), notes: values.notes.trim() }, place?.id);
+      if (!mounted.current) return;
+      if (place && router.canGoBack()) router.back();
+      else router.replace({ pathname: '/places/[id]', params: { id } });
+    } catch (error) {
+      if (mounted.current) setSaveError(error.message);
+    } finally {
+      submitting.current = false;
+      if (mounted.current) setSaving(false);
+    }
   }
 
   function textField(field, label, error = '') {
@@ -87,7 +108,8 @@ function PlaceForm({ place, savePlace }) {
             {submitted && errors.date ? <Text accessibilityRole="alert" style={styles.error}>{errors.date}</Text> : null}
           </View>
           {textField('notes', 'Journal notes (optional)')}
-          <Button title="Save place" color="#245A4A" onPress={save} />
+          {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
+          <Button title={saving ? 'Saving…' : 'Save place'} disabled={saving} color="#245A4A" onPress={save} />;
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

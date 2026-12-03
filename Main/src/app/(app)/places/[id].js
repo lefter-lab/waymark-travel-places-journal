@@ -1,13 +1,15 @@
 import { Link, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { usePlaces } from '../../../context/PlacesContext';
+import JournalStatus from '../../../components/JournalStatus';
 
 export default function PlaceDetailsScreen() {
   const { id } = useLocalSearchParams();
-  const { places } = usePlaces();
+  const { places, loading, loadError } = usePlaces();
   const place = places.find(entry => entry.id === id);
 
   if (!place) {
+    if (loading || loadError) return <JournalStatus />;
     return (
       <View style={styles.content}>
         <Text style={styles.title}>Place not found</Text>

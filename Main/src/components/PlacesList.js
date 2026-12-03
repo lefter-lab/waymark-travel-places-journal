@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Button, FlatList, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { usePlaces } from '../context/PlacesContext';
+import JournalStatus from './JournalStatus';
 
 const labels = { all: 'All', visited: 'Visited', planned: 'Planned', dream: 'Dream' };
 
-export default function PlacesList({ places }) {
+export default function PlacesList() {
+  const { places, loading, loadError, refresh } = usePlaces();
   const [filter, setFilter] = useState('all');
   const visiblePlaces = filter === 'all' ? places : places.filter(place => place.status === filter);
 
@@ -12,6 +15,7 @@ export default function PlacesList({ places }) {
     <View style={styles.screen}>
       <Text style={styles.title}>Your places</Text>
       <Link href="/places/form" style={styles.addLink}>Add place</Link>
+      {Platform.OS === 'web' && <Button title="Refresh" disabled={loading} onPress={refresh} />}
       <View style={styles.filters}>
         {Object.entries(labels).map(([status, label]) => (
           <Pressable
@@ -26,6 +30,9 @@ export default function PlacesList({ places }) {
         ))}
       </View>
       <FlatList
+        refreshing={loading}
+        onRefresh={refresh}
+        ListHeaderComponent={<JournalStatus />}
         data={visiblePlaces}
         keyExtractor={place => place.id}
         renderItem={({ item }) => (
@@ -39,9 +46,9 @@ export default function PlacesList({ places }) {
           </Link>
         )}
         ListEmptyComponent={
-          <Text style={styles.text}>
+          !loading && !loadError ? <Text style={styles.text}>
             {filter === 'all' ? 'Your journal is empty.' : `No places marked ${labels[filter]}.`}
-          </Text>
+          </Text> : undefined
         }
       />
     </View>
