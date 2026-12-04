@@ -1,18 +1,29 @@
+import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 
 export default function ProfileScreen() {
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function logout() {
+    setBusy(true);
+    setError('');
+    try { await signOut(); }
+    catch (failure) { setError(failure.message); }
+    finally { setBusy(false); }
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.content}>
         <Text style={styles.title}>Profile</Text>
         <Text style={styles.description}>
-          This is your Waymark account area.
+          {user?.name} · {user?.email}
         </Text>
-        <Pressable accessibilityRole="button" onPress={signOut} style={styles.button}>
+        {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+        <Pressable accessibilityRole="button" disabled={busy} onPress={logout} style={styles.button}>
           <Text style={styles.buttonText}>Sign out</Text>
         </Pressable>
       </View>

@@ -1,7 +1,9 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+/** @param {import('react-native').TextInputProps & {label: string}} props */
 export default function AuthField({
   label,
+  value, onChangeText,
   placeholder,
   autoCapitalize = 'sentences',
   autoComplete,
@@ -12,6 +14,9 @@ export default function AuthField({
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
+        value={value}
+        onChangeText={onChangeText}
         autoCapitalize={autoCapitalize}
         autoComplete={autoComplete}
         keyboardType={keyboardType}

@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import DateField from '../../../components/DateField';
 import { usePlaces } from '../../../context/PlacesContext';
 import JournalStatus from '../../../components/JournalStatus';
+import * as Location from 'expo-location';
 
 const statuses = { visited: 'Visited', planned: 'Planned', dream: 'Dream' };
 
@@ -24,10 +25,13 @@ function PlaceForm({ place, savePlace }) {
   const [values, setValues] = useState({
     name: place?.name ?? '', country: place?.country ?? '', city: place?.city ?? '',
     status: place?.status ?? '', date: place?.date ?? '', notes: place?.notes ?? '',
+    latitude: place?.latitude ?? null, longitude: place?.longitude ?? null,
   });
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState('');
   const submitting = useRef(false);
   const mounted = useRef(false);
   useEffect(() => {
@@ -49,6 +53,28 @@ function PlaceForm({ place, savePlace }) {
 
   function update(field, value) {
     setValues(current => ({ ...current, [field]: value }));
+  }
+
+  async function locate() {
+    setLocationError('');
+    setLocating(true);
+    let timer;
+    try {
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) throw new Error('Location permission was denied. You can still save the place.');
+      const position = await Promise.race([
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Location timed out. Try again or save without it.')), 20000);
+        }),
+      ]);
+      if (mounted.current) setValues(current => ({ ...current, latitude: position.coords.latitude, longitude: position.coords.longitude }));
+    } catch (error) {
+      if (mounted.current) setLocationError(error.message || 'Location is unavailable. Try again.');
+    } finally {
+      clearTimeout(timer);
+      if (mounted.current) setLocating(false);
+    }
   }
 
   async function save() {
@@ -108,8 +134,15 @@ function PlaceForm({ place, savePlace }) {
             {submitted && errors.date ? <Text accessibilityRole="alert" style={styles.error}>{errors.date}</Text> : null}
           </View>
           {textField('notes', 'Journal notes (optional)')}
+          <View>
+            <Text style={styles.label}>Coordinates (optional)</Text>
+            {values.latitude != null && values.longitude != null &&
+              <Text>{values.latitude.toFixed(5)}, {values.longitude.toFixed(5)}</Text>}
+            <Button title={locating ? 'Finding location…' : 'Use current location'} onPress={locate} disabled={locating || saving} />
+            {locationError ? <Text accessibilityRole="alert" style={styles.error}>{locationError}</Text> : null}
+          </View>
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
-          <Button title={saving ? 'Saving…' : 'Save place'} disabled={saving} color="#245A4A" onPress={save} />
+          <Button title={saving ? 'Saving…' : 'Save place'} disabled={saving || locating} color="#245A4A" onPress={save} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
