@@ -1,12 +1,29 @@
-import { Link, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Link, router, useLocalSearchParams } from 'expo-router';
+import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { usePlaces } from '../../../context/PlacesContext';
 import JournalStatus from '../../../components/JournalStatus';
 
 export default function PlaceDetailsScreen() {
   const { id } = useLocalSearchParams();
-  const { places, loading, loadError } = usePlaces();
+  const { places, loading, loadError, removePlace } = usePlaces();
   const place = places.find(entry => entry.id === id);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
+
+  async function confirmDelete() {
+    if (!place || deleting) return;
+    setDeleting(true);
+    setError('');
+    try {
+      await removePlace(place.id);
+      router.dismissTo('/places');
+    } catch (failure) {
+      setError(failure.message);
+      setDeleting(false);
+    }
+  }
 
   if (!place) {
     if (loading || loadError) return <JournalStatus />;
@@ -35,6 +52,14 @@ export default function PlaceDetailsScreen() {
       {place.latitude != null && place.longitude != null && (
         <Text style={styles.body}>Coordinates: {place.latitude}, {place.longitude}</Text>
       )}
+      {confirming ? (
+        <View style={{ gap: 8 }}>
+          <Text style={styles.body}>Delete {place.name} from your journal?</Text>
+          <Button title="Cancel" disabled={deleting} onPress={() => { setConfirming(false); setError(''); }} />
+          <Button title="Confirm delete" color="#992B20" disabled={deleting} onPress={confirmDelete} />
+          {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+        </View>
+      ) : <Button title="Delete place" color="#992B20" onPress={() => setConfirming(true)} />}
     </ScrollView>
   );
 }

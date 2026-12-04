@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { fetchPlaces, writePlace } from '../api/places';
+import { deletePlace, fetchPlaces, writePlace } from '../api/places';
 
 /** @typedef {{ id: string, name: string, status: string, city?: string, country?: string, notes?: string, date?: string, latitude?: number, longitude?: number }} Place */
 
-/** @typedef {{ places: Place[], loading: boolean, loadError: string, refresh: () => Promise<void>, savePlace: (fields: Omit<Place, 'id'>, id?: string) => Promise<string> }} Journal */
+/** @typedef {{ places: Place[], loading: boolean, loadError: string, refresh: () => Promise<void>, savePlace: (fields: Omit<Place, 'id'>, id?: string) => Promise<string>, removePlace: (id: string) => Promise<void> }} Journal */
 const PlacesContext = createContext(/** @type {Journal | null} */ (null));
 
 export function PlacesProvider({ children }) {
@@ -41,7 +41,13 @@ export function PlacesProvider({ children }) {
     return saved.id;
   }
 
-  return <PlacesContext.Provider value={{ places, loading, loadError, refresh, savePlace }}>{children}</PlacesContext.Provider>;
+  async function removePlace(id) {
+    await deletePlace(id);
+    setPlaces(current => current.filter(place => place.id !== id));
+    refresh();
+  }
+
+  return <PlacesContext.Provider value={{ places, loading, loadError, refresh, savePlace, removePlace }}>{children}</PlacesContext.Provider>;
 }
 
 export function usePlaces() {
