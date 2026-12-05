@@ -12,3 +12,11 @@ For a different server, set `EXPO_PUBLIC_API_URL` in `Main/.env.local` to its ba
 On the place form, **Use current location** requests foreground location permission and fills in the optional coordinates. In a browser, use localhost or HTTPS. Signed-in sessions last up to 30 days. The browser uses an HTTP-only cookie and the mobile app uses Expo SecureStore. Use HTTPS for a deployed API and set `NODE_ENV=production` for secure cookies.
 
 If upgrading a local installation with an existing demo journal, first register its owner's account. Stop the API, run `node importLegacy.js owner@example.com` in `REST` with that account's actual email, then restart the API. This copies missing entries from the old journal and preserves the original file.
+
+## Test the Android USB preview
+
+The `usb-preview` APK includes the app's JavaScript and connects to the API on the development computer. Start the server with `npm start` in `REST`. Connect the Android phone with USB debugging enabled, run `adb reverse tcp:3000 tcp:3000`, then open Waymark on the phone. Repeat the port forwarding after reconnecting USB.
+
+To build this preview with an Expo account, run `npx eas-cli build --platform android --profile usb-preview` in `Main`. For a local Android build, set `EXPO_PUBLIC_API_URL=http://127.0.0.1:3000` in the build shell, run `npx expo prebuild --platform android` and run `.\gradlew.bat --init-script ../windows-apk.gradle :app:assembleRelease` from `Main/android` on Windows. The APK is written to `app/build/outputs/apk/release/` under that directory.
+
+On Windows, use a short checkout path such as `C:\wm` for local Android builds. Long paths can prevent Ninja from creating intermediate files for native dependencies.

@@ -1,0 +1,8 @@
+// Shorten CMake object paths for the Ninja version bundled with Android's CMake 3.22.
+allprojects {
+    plugins.withId('com.android.application') {
+        androidComponents.finalizeDsl { config ->
+            config.defaultConfig.externalNativeBuild.cmake.arguments.add('-DCMAKE_OBJECT_PATH_MAX=250')
+        }
+    }
+}
