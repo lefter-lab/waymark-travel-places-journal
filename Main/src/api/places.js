@@ -1,14 +1,30 @@
-import { request } from './client';
+﻿import { supabase } from './supabase';
 
-export function fetchPlaces() {
-  return request('/places', 'GET');
+function normalize(place) {
+  return { ...place, date: place.date ?? '' };
 }
 
-export function deletePlace(id) {
-  return request('/places/' + encodeURIComponent(id), 'DELETE');
+function payload(fields) {
+  return { ...fields, date: fields.date || null };
 }
 
-export function writePlace(fields, id) {
-  return id ? request('/places/' + encodeURIComponent(id), 'PATCH', fields)
-    : request('/places', 'POST', fields);
+export async function fetchPlaces() {
+  const { data, error } = await supabase.from('places').select('*').order('created_at');
+  if (error) throw new Error(error.message);
+  return data.map(normalize);
+}
+
+export async function deletePlace(id) {
+  const { data, error } = await supabase.from('places').delete().eq('id', id).select('id');
+  if (error) throw new Error(error.message);
+  if (!data.length) throw new Error('Place not found.');
+}
+
+export async function writePlace(fields, id) {
+  const query = id
+    ? supabase.from('places').update(payload(fields)).eq('id', id)
+    : supabase.from('places').insert(payload(fields));
+  const { data, error } = await query.select().single();
+  if (error) throw new Error(error.message);
+  return normalize(data);
 }

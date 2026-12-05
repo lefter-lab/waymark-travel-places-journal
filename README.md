@@ -3,19 +3,19 @@ A React Native travel journal for keeping a personal record of places, visits, a
 
 **[Download the Android USB preview (APK, arm64)](https://github.com/lefter-lab/waymark-travel-places-journal/releases/download/v1.0.0-usb-preview.1/Waymark-USB-preview-arm64.apk)**
 
-This preview connects to the REST server on your computer over USB. Follow the [USB setup instructions](#test-the-android-usb-preview) before signing in.
+This earlier preview connects to the local REST server on your computer over USB. The current source code uses Supabase. Follow the [USB setup instructions](#test-the-android-usb-preview) before signing in.
 
 ## Run locally
 
-Use Node.js 24 LTS. Start the API with `npm start` in `REST`. It listens on port 3000. Register an account in Waymark to start a personal journal. The API stores accounts, sessions and each user's places in `REST/data/private/` on the server.
+Use Node.js 24 LTS. The Main app connects to the Waymark Supabase project for authentication and journal data. Register a new account to start a journal. Check your email to confirm the account if prompted.
 
-In another terminal, run `npm ci` in `Main`, then `npm run web` for the browser or `npm start` for Expo Go. For a phone, use the same Wi-Fi network as the computer. Waymark uses the Expo development host to reach the API.
+In another terminal, run `npm ci` in `Main`, then `npm run web` for the browser or `npm start` for Expo Go. For a phone, use the same Wi-Fi network as the computer. The phone needs internet access to reach Supabase.
 
-For a different server, set `EXPO_PUBLIC_API_URL` in `Main/.env.local` to its base URL (including the port) and restart Expo. For a web client on a different host or a port other than 8081 or 8082, set `WEB_ORIGIN` to the client's exact origin before starting the API.
+The public Supabase URL and anonymous key are configured in `Main/src/api/supabaseConfig.js`. For another Supabase project, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in `Main/.env.local` and restart Expo. For a new Supabase project, run `REST/supabase-schema.sql` in its SQL Editor to create the places table and access policies.
 
-On the place form, **Use current location** requests foreground location permission and fills in the optional coordinates. In a browser, use localhost or HTTPS. Signed-in sessions last up to 30 days. The browser uses an HTTP-only cookie and the mobile app uses Expo SecureStore. Use HTTPS for a deployed API and set `NODE_ENV=production` for secure cookies.
+On the place form, **Use current location** requests foreground location permission and fills in the optional coordinates. In a browser, use localhost or HTTPS. The mobile app stores the session in Expo SecureStore, and the browser uses its local storage.
 
-If upgrading a local installation with an existing demo journal, first register its owner's account. Stop the API, run `node importLegacy.js owner@example.com` in `REST` with that account's actual email, then restart the API. This copies missing entries from the old journal and preserves the original file.
+The earlier local REST journal remains on the computer. Existing local accounts and entries are separate from Supabase accounts and are not imported automatically.
 
 ## Test the Android USB preview
 
@@ -33,11 +33,11 @@ Waymark is a personal travel journal. Keep places you dream of visiting, trips y
 
 ### User access and permissions
 
-Guests can sign in or create an account. Signed-in users can view, add, edit and delete places in their own journal. The API checks the session on every journal request and uses the account ID to select the owner's entries.
+Guests can sign in or create an account. Signed-in users can view, add, edit and delete places in their own journal. Supabase checks the session and applies row-level security so each account can access its own entries.
 
 ### Authentication and sessions
 
-When Waymark opens, it checks the saved session with `GET /auth/session`. A valid session opens the journal. A missing or expired session opens the sign-in screen. Registering or signing in starts a session that lasts up to 30 days. The mobile app keeps the token in Expo SecureStore, and the browser uses an HTTP-only cookie. Choosing **Sign out** in **Profile** revokes the session and returns you to sign-in.
+When Waymark opens, Supabase restores and validates the saved session. A valid session opens the journal. A missing or expired session opens the sign-in screen. The mobile app keeps the session in Expo SecureStore, and the browser uses its local storage. Registration can require email confirmation. Choosing **Sign out** in **Profile** ends the session and returns you to sign-in.
 
 ### Navigation and place details
 
@@ -47,20 +47,20 @@ Each list entry shows its name, location and status. Filter by **Visited**, **Pl
 
 ### Data source and journal operations
 
-Waymark uses a Node.js REST API. The server stores accounts and sessions in SQLite and saves each account's places in a separate JSON file.
+Waymark uses Supabase Authentication and the Supabase REST API. Accounts and journal entries are stored in the Waymark Supabase project. Row-level security restricts each entry to its owner. The earlier Node.js REST API and its local data remain in the repository for the USB preview.
 
 | Action | API request | What happens in the app |
 | --- | --- | --- |
-| Open the journal or refresh | `GET /places` | The list shows the entries returned for the signed-in account. |
-| Select **Add place**, fill in the form and save | `POST /places` | The server assigns an ID and the app opens the new entry. |
-| Open **Edit place** and save changes | `PATCH /places/:id` | The details and list reflect the updated entry. |
-| Choose **Delete place**, then **Confirm delete** | `DELETE /places/:id` | The app returns to the list and the entry disappears. Choosing **Cancel** keeps it. |
+| Open the journal or refresh | `GET /rest/v1/places` | The list shows the entries returned for the signed-in account. |
+| Select **Add place**, fill in the form and save | `POST /rest/v1/places` | The server assigns an ID and the app opens the new entry. |
+| Open **Edit place** and save changes | `PATCH /rest/v1/places?id=eq.<id>` | The details and list reflect the updated entry. |
+| Choose **Delete place**, then **Confirm delete** | `DELETE /rest/v1/places?id=eq.<id>` | The app returns to the list and the entry disappears. Choosing **Cancel** keeps it. |
 
 ### Forms and validation
 
 Sign-in requires an email and password. Registration also requires a name, a valid email address that is available, and a password of 8 to 256 characters.
 
-The add/edit form checks these fields before saving. The API also validates submitted data.
+The add/edit form checks these fields before saving. The database also validates submitted data.
 
 | Field | Rule |
 | --- | --- |
