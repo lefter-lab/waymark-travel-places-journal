@@ -1,6 +1,10 @@
 # waymark-travel-places-journal
 A React Native travel journal for keeping a personal record of places, visits, and notes.
 
+**[Download the Android USB preview (APK, arm64)](https://github.com/lefter-lab/waymark-travel-places-journal/releases/download/v1.0.0-usb-preview.1/Waymark-USB-preview-arm64.apk)**
+
+This preview connects to the REST server on your computer over USB. Follow the [USB setup instructions](#test-the-android-usb-preview) before signing in.
+
 ## Run locally
 
 Use Node.js 24 LTS. Start the API with `npm start` in `REST`. It listens on port 3000. Register an account in Waymark to start a personal journal. The API stores accounts, sessions and each user's places in `REST/data/private/` on the server.
