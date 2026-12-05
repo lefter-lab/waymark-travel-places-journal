@@ -1,8 +1,9 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-/** @param {import('react-native').TextInputProps & {label: string}} props */
+/** @param {import('react-native').TextInputProps & {label: string, error?: string}} props */
 export default function AuthField({
   label,
+  error,
   value, onChangeText,
   placeholder,
   autoCapitalize = 'sentences',
@@ -25,6 +26,7 @@ export default function AuthField({
         secureTextEntry={secureTextEntry}
         style={styles.input}
       />
+      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
     </View>
   );
 }
@@ -38,6 +40,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 8,
+  },
+  error: {
+    color: '#992B20',
+    marginTop: 6,
   },
   input: {
     backgroundColor: '#FFFFFF',

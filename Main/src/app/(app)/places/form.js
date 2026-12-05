@@ -3,7 +3,6 @@ import { Link, Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import DateField from '../../../components/DateField';
 import { usePlaces } from '../../../context/PlacesContext';
 import JournalStatus from '../../../components/JournalStatus';
@@ -111,7 +110,6 @@ function PlaceForm({ place, savePlace }) {
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.screen}>
       <Stack.Screen options={{ title }} />
-      <StatusBar style="dark" />
       <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bottomOffset={24}>
           {textField('name', 'Place name', errors.name)}
           {textField('country', 'Country', errors.country)}

@@ -2,10 +2,12 @@ import { Stack } from 'expo-router';
 import { ActivityIndicator, Button, Text, View } from 'react-native';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { StatusBar } from 'expo-status-bar';
 
 export default function RootLayout() {
   return (
     <KeyboardProvider>
+      <StatusBar style="dark" />
       <AuthProvider>
         <RootNavigator />
       </AuthProvider>

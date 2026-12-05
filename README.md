@@ -3,13 +3,22 @@ A React Native travel journal for keeping a personal record of places, visits, a
 
 **[Download Waymark for Android (APK, arm64)](https://github.com/lefter-lab/waymark-travel-places-journal/releases/download/v1.0.0-keyboard-fix/Waymark-Android-arm64.apk)**
 
-Install the APK on an Android phone with an internet connection. Create an account and confirm your email if requested.
+Install the APK on an Android phone with an internet connection. Create an account to start using your journal.
 
 ## Run locally
 
-Use Node.js 24 LTS. The Main app connects to the Waymark Supabase project for authentication and journal data. Register a new account to start a journal. Check your email to confirm the account if prompted.
+Use Node.js 24 LTS. The Main app connects to the Waymark Supabase project for authentication and journal data.
 
-In another terminal, run `npm ci` in `Main`, then `npm run web` for the browser or `npm start` for Expo Go. For a phone, use the same Wi-Fi network as the computer. The phone needs internet access to reach Supabase.
+Clone the repository and start the app:
+
+```sh
+git clone https://github.com/lefter-lab/waymark-travel-places-journal.git
+cd waymark-travel-places-journal/Main
+npm ci
+npm start
+```
+
+Scan the QR code with Expo Go. The phone and computer need the same Wi-Fi network, and the phone needs internet access to reach Supabase. Run `npm run web` to use the browser.
 
 The public Supabase URL and anonymous key are configured in `Main/src/api/supabaseConfig.js`. For another Supabase project, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in `Main/.env.local` and restart Expo. For a new Supabase project, run `REST/supabase-schema.sql` in its SQL Editor to create the places table and access policies.
 
@@ -17,11 +26,9 @@ On the place form, **Use current location** requests foreground location permiss
 
 The earlier local REST journal remains on the computer. Existing local accounts and entries are separate from Supabase accounts and are not imported automatically.
 
-## Test the Android USB preview
+## Build the Android APK
 
-The `usb-preview` APK includes the app's JavaScript and connects to the API on the development computer. Start the server with `npm start` in `REST`. Connect the Android phone with USB debugging enabled, run `adb reverse tcp:3000 tcp:3000`, then open Waymark on the phone. Repeat the port forwarding after reconnecting USB.
-
-To build this preview with an Expo account, run `npx eas-cli build --platform android --profile usb-preview` in `Main`. For a local Android build, set `EXPO_PUBLIC_API_URL=http://127.0.0.1:3000` in the build shell, run `npx expo prebuild --platform android` and run `.\gradlew.bat --init-script ../windows-apk.gradle :app:assembleRelease` from `Main/android` on Windows. The APK is written to `app/build/outputs/apk/release/` under that directory.
+Run `npx eas-cli build --platform android --profile preview` in `Main`. For a local build on Windows, run `npx expo prebuild --platform android` in `Main`, then `.\gradlew.bat --init-script ../windows-apk.gradle :app:assembleRelease` in `Main/android`.
 
 On Windows, use a short checkout path such as `C:\wm` for local Android builds. Long paths can prevent Ninja from creating intermediate files for native dependencies.
 
@@ -37,7 +44,7 @@ Guests can sign in or create an account. Signed-in users can view, add, edit and
 
 ### Authentication and sessions
 
-When Waymark opens, Supabase restores and validates the saved session. A valid session opens the journal. A missing or expired session opens the sign-in screen. The mobile app keeps the session in Expo SecureStore, and the browser uses its local storage. Registration can require email confirmation. Choosing **Sign out** in **Profile** ends the session and returns you to sign-in.
+When Waymark opens, Supabase restores and validates the saved session. A valid session opens the journal. A missing or expired session opens the sign-in screen. The mobile app keeps the session in Expo SecureStore, and the browser uses its local storage. New accounts can sign in immediately. Choosing **Sign out** in **Profile** ends the session and returns you to sign-in.
 
 ### Navigation and place details
 
@@ -58,7 +65,7 @@ Waymark uses Supabase Authentication and the Supabase REST API. Accounts and jou
 
 ### Forms and validation
 
-Sign-in requires an email and password. Registration also requires a name, a valid email address that is available, and a password of 8 to 256 characters.
+Sign-in requires an email and password. Registration also requires a name, a valid email address that is available, and a password of at least 8 characters.
 
 The add/edit form checks these fields before saving. The database also validates submitted data.
 
@@ -82,6 +89,6 @@ In the add/edit form, **Use current location** asks for foreground location perm
 
 ### Errors and empty states
 
-- Incorrect credentials or an email already in use produce a message on the account form.
+- Incorrect credentials and registration errors produce a message on the account form.
 - A loading indicator appears while Waymark checks the session or fetches places. If the server cannot be reached, choose **Try again**. If saving fails, the form keeps your input so you can retry.
 - A new account sees **Your journal is empty.** A filter with no matches shows a message for that status. If a place ID cannot be found, **Back to places** returns you to the list.
