@@ -1,7 +1,7 @@
 # waymark-travel-places-journal
 A React Native travel journal for keeping a personal record of places, visits, and notes.
 
-**[Download Waymark for Android (APK, arm64)](https://github.com/lefter-lab/waymark-travel-places-journal/releases/download/v1.0.0-supabase/Waymark-Supabase-arm64.apk)**
+**[Download Waymark for Android (APK, arm64)](https://github.com/lefter-lab/waymark-travel-places-journal/releases/download/v1.0.0-keyboard-fix/Waymark-Android-arm64.apk)**
 
 Install the APK on an Android phone with an internet connection. Create an account and confirm your email if requested.
 
