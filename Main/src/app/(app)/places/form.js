@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { Link, Stack, router, useLocalSearchParams } from 'expo-router';
-import { Button, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Button, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import DateField from '../../../components/DateField';
@@ -111,8 +112,7 @@ function PlaceForm({ place, savePlace }) {
     <SafeAreaView edges={['left', 'right']} style={styles.screen}>
       <Stack.Screen options={{ title }} />
       <StatusBar style="dark" />
-      <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bottomOffset={24}>
           {textField('name', 'Place name', errors.name)}
           {textField('country', 'Country', errors.country)}
           {textField('city', 'City (optional)')}
@@ -143,8 +143,7 @@ function PlaceForm({ place, savePlace }) {
           </View>
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
           <Button title={saving ? 'Saving…' : 'Save place'} disabled={saving || locating} color="#245A4A" onPress={save} />
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }

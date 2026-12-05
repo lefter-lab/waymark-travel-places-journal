@@ -1,12 +1,15 @@
 import { Stack } from 'expo-router';
 import { ActivityIndicator, Button, Text, View } from 'react-native';
 import { AuthProvider, useAuth } from '../context/AuthContext';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    <KeyboardProvider>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </KeyboardProvider>
   );
 }
 

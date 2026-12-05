@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waymark account</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; background: #f4f6f2; color: #1f2e28; margin: 0; padding: 3rem 1.5rem; }
+    main { max-width: 32rem; margin: auto; }
+    h1 { font-size: 1.8rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="heading">Waymark account</h1>
+    <p id="message">Open Waymark to sign in to your travel journal.</p>
+  </main>
+  <script>
+    const result = new URLSearchParams(location.hash.slice(1));
+    if (result.get('error')) {
+      document.getElementById('heading').textContent = 'Confirmation link expired';
+      document.getElementById('message').textContent = 'Try registering again in Waymark to receive a new confirmation email.';
+    } else if (result.get('access_token') && result.get('type') === 'signup') {
+      document.getElementById('heading').textContent = 'Email confirmed';
+      document.getElementById('message').textContent = 'Your email is confirmed. Open Waymark and sign in.';
+    }
+    if (location.hash) history.replaceState(null, '', location.pathname);
+  </script>
+</body>
+</html>

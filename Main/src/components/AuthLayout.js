@@ -1,10 +1,11 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 export default function AuthLayout({ title, description, children }) {
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bottomOffset={24}>
         <View style={styles.brand}>
           <Text style={styles.brandName}>WAYMARK</Text>
           <Text style={styles.tagline}>A journal for the places that matter.</Text>
@@ -15,7 +16,7 @@ export default function AuthLayout({ title, description, children }) {
           <Text style={styles.description}>{description}</Text>
           {children}
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
